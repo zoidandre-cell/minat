@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Panel | JurusanKu RIASEC</title>
+<style>
+:root{
+  --bg:#fff8e8;
+  --card:rgba(255,255,255,.72);
+  --solid:#ffffff;
+  --tx:#2b2250;
+  --mu:#625a85;
+  --pr:#7c3aed;
+  --pr2:#f1e8ff;
+  --bd:#e6d6ff;
+  --ok:#16a34a;
+  --er:#dc2626;
+  --er2:#fee2e2;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141f;--card:rgba(28,32,48,.75);--solid:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr2:#262a45;--bd:#2c3150;
+    --ok:#4ade80;--er:#f87171;--er2:#7f1d1d;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141f;--card:rgba(28,32,48,.75);--solid:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr2:#262a45;--bd:#2c3150;
+  --ok:#4ade80;--er:#f87171;--er2:#7f1d1d;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(160deg,rgba(255,200,120,.45),rgba(255,150,200,.35) 50%,rgba(130,200,255,.45)) fixed,var(--bg);
+  color:var(--tx);
+  font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+}
+#bgl{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bgl span{position:absolute;opacity:.22;animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+
+.btn{
+  background:var(--pr);color:#fff;border:0;border-radius:99px;
+  padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.22);display:inline-flex;align-items:center;gap:6px;
+  font-family:inherit;transition:transform .1s;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.alt{background:var(--pr2);color:var(--pr);box-shadow:0 3px 0 var(--bd)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.er{background:var(--er);color:#fff}
+.btn.sm{padding:6px 12px;font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+
+input,select,textarea{
+  width:100%;padding:10px 12px;border:2px solid var(--bd);border-radius:14px;
+  background:var(--solid);color:var(--tx);font-size:14px;font-family:inherit;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--pr)}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:var(--tx)}
+
+/* Login Ringkas */
+#login-view{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{
+  width:100%;max-width:380px;background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:3px solid var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--bd);padding:28px;
+}
+.chip{background:var(--pr2);color:var(--pr);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;display:inline-block}
+
+/* App Layout */
+#app-view{position:relative;z-index:1;display:flex;min-height:100vh}
+.hide{display:none!important}
+
+/* Sidebar */
+aside.sidebar{
+  width:255px;flex:none;background:var(--card);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-right:3px solid var(--bd);display:flex;flex-direction:column;justify-content:space-between;
+  padding:20px 14px;position:sticky;top:0;height:100vh;z-index:20;transition:transform .25s;
+}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 18px;border-bottom:2px dashed var(--bd);margin-bottom:14px}
+.brand-title{font-weight:900;font-size:20px;color:var(--pr)}
+.nav-group{display:flex;flex-direction:column;gap:6px}
+.nav-item{
+  width:100%;text-align:left;background:transparent;border:2px solid transparent;
+  color:var(--tx);padding:11px 14px;border-radius:16px;font-size:15px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:inherit;
+}
+.nav-item:hover{background:var(--pr2);color:var(--pr)}
+.nav-item.active{background:var(--pr);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.submenu{display:flex;flex-direction:column;gap:4px;padding-left:14px;margin-top:2px;border-left:2px solid var(--bd);margin-left:16px}
+.sub-item{
+  width:100%;text-align:left;background:transparent;border:0;color:var(--mu);
+  padding:9px 12px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.sub-item:hover{background:var(--pr2);color:var(--pr)}
+.sub-item.active{background:var(--pr2);color:var(--pr);border:2px solid var(--pr)}
+.logout-btn{
+  width:100%;background:var(--er2);color:var(--er);border:2px solid transparent;
+  padding:11px 14px;border-radius:16px;font-size:15px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;gap:8px;font-family:inherit;
+}
+.logout-btn:hover{border-color:var(--er)}
+
+/* Main Content */
+.content-wrap{flex:1;min-width:0;padding:22px 26px 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:24px;font-weight:900}
+.mobile-toggle{display:none}
+.card{
+  background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:3px solid var(--bd);border-radius:24px;box-shadow:0 6px 0 var(--bd);padding:20px;margin-bottom:20px;
+}
+
+/* Dashboard Cards & Chart */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{
+  background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:3px solid var(--bd);border-radius:22px;box-shadow:0 5px 0 var(--bd);padding:16px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.stat-card.total{background:var(--pr);color:#fff;border-color:rgba(0,0,0,.15)}
+.stat-card.total .stat-label{color:rgba(255,255,255,.85)}
+.stat-label{font-size:13px;font-weight:700;color:var(--mu)}
+.stat-val{font-size:32px;font-weight:900;margin:6px 0 2px;line-height:1.1}
+.stat-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--pr2);color:var(--pr);align-self:flex-start}
+.stat-card.total .stat-badge{background:rgba(255,255,255,.2);color:#fff}
+
+.chart-bars{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.cbar-row{display:flex;align-items:center;gap:12px;font-size:14px}
+.cbar-lbl{width:170px;flex:none;font-weight:700}
+.cbar-track{flex:1;height:18px;background:var(--pr2);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
+.cbar-fill{height:100%;background:var(--pr);border-radius:99px;transition:width .4s ease}
+.cbar-num{width:75px;text-align:right;font-weight:800;font-size:13px}
+
+/* Table & Pagination */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.search-box{max-width:320px;width:100%}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;border:2px solid var(--bd);border-radius:18px;background:var(--solid);display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:left}
+th{
+  background:var(--pr2);color:var(--pr);padding:12px 14px;font-weight:800;
+  cursor:pointer;user-select:none;white-space:nowrap;border-bottom:2px solid var(--bd);
+}
+th:hover{filter:brightness(.96)}
+td{
+  padding:11px 14px;border-bottom:1px solid var(--bd);vertical-align:middle;
+  max-width:250px;
+}
+/* Kolom Nomor Urut (anti-patah untuk ratusan, ribuan, dst.) */
+th.col-no, td.col-no{
+  width:1%;
+  min-width:68px;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+  text-align:center;
+}
+/* Kolom Pendek (skor, waktu, jenis kelamin, dll.) */
+td.col-nowrap{
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+}
+/* Pembatas teks maksimal 2 baris di awal pada semua sel tabel */
+.cell-clamp{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+  max-height:2.8em;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(124,58,237,.04)}
+.td-actions{display:flex;gap:6px;white-space:nowrap}
+.thumb-img{width:54px;height:40px;object-fit:cover;border-radius:10px;border:2px solid var(--bd);display:block;background:var(--pr2)}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-weight:800;font-size:12px;background:var(--pr2);color:var(--pr);white-space:nowrap}
+
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--mu)}
+.page-btns{display:flex;gap:8px;align-items:center}
+
+/* Modal Pop-up (Tambah & Edit) */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(18,20,31,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.modal-card{
+  width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+  background:var(--solid);border:3px solid var(--bd);border-radius:26px;
+  box-shadow:0 10px 0 var(--bd);padding:24px;
+}
+.form-grid{display:grid;gap:12px;margin:14px 0}
+.preview-box{border:2px dashed var(--bd);border-radius:16px;padding:12px;text-align:center;background:var(--pr2);margin-top:8px}
+.preview-box img{max-height:150px;max-width:100%;border-radius:12px;object-fit:cover;display:block;margin:0 auto 10px}
+.hint{font-size:11.5px;color:var(--mu);margin-top:4px}
+
+#toast{
+  position:fixed;bottom:20px;right:20px;z-index:99;background:var(--tx);color:var(--solid);
+  padding:12px 18px;border-radius:16px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);
+  transition:opacity .25s,transform .25s;opacity:0;pointer-events:none;transform:translateY(10px);
+}
+#toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:860px){
+  aside.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%)}
+  aside.sidebar.open{transform:translateX(0)}
+  .mobile-toggle{display:inline-flex}
+  .content-wrap{padding:16px}
+  .cbar-lbl{width:120px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="bgl" aria-hidden="true"></div>
+<div id="toast"></div>
+
+<!-- HALAMAN FORM LOGIN RINGKAS -->
+<div id="login-view">
+  <div class="login-card">
+    <h2 style="margin:0 0 18px;font-size:24px;text-align:center;color:var(--pr)">Login Admin</h2>
+    <form autocomplete="off" onsubmit="handleLogin(event)">
+      <div style="margin-bottom:12px">
+        <label for="u-in">Username</label>
+        <input id="u-in" required autocomplete="off">
+      </div>
+      <div style="margin-bottom:14px">
+        <label for="p-in">Password</label>
+        <input id="p-in" type="password" required autocomplete="new-password">
+      </div>
+      <p id="login-err" style="color:var(--er);font-size:13px;font-weight:700;margin:0 0 12px"></p>
+      <button type="submit" class="btn" id="login-btn" style="width:100%;justify-content:center">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- APLIKASI ADMIN -->
+<div id="app-view" class="hide">
+  <!-- SIDEBAR SEBELAH KIRI -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-title">JurusanKu</span>
+        <button type="button" class="btn alt sm" onclick="toggleTheme()" title="Ganti Tema">🌓</button>
+      </div>
+
+      <nav class="nav-group">
+        <button type="button" class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')">
+          <span>📊 Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" id="nav-tables" onclick="toggleDropdown()">
+          <span>🗂️ Daftar Tabel</span>
+          <span id="dd-arrow">▾</span>
+        </button>
+        <div class="submenu" id="table-submenu">
+          <button type="button" class="sub-item" id="sub-hasil" onclick="switchView('hasil')">Hasil Tes</button>
+          <button type="button" class="sub-item" id="sub-pertanyaan" onclick="switchView('pertanyaan')">Pertanyaan</button>
+          <button type="button" class="sub-item" id="sub-jurusan" onclick="switchView('jurusan')">Jurusan</button>
+          <button type="button" class="sub-item" id="sub-kampus" onclick="switchView('kampus')">Kampus</button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- LOGOUT DI BAGIAN PALING BAWAH -->
+    <div>
+      <button type="button" class="logout-btn" onclick="handleLogout()">
+        <span>🚪 Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- KONTEN UTAMA -->
+  <div class="content-wrap">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button type="button" class="btn alt sm mobile-toggle" onclick="toggleSidebar()">☰ Menu</button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="sync-badge" class="chip">Terhubung ke Google Sheets</span>
+        <button type="button" class="btn alt sm" onclick="fetchAllData(true)">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard">
+      <div class="stats-grid" id="stats-cards"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h2 style="margin:0;font-size:18px">Statistik Kepribadian Dominan RIASEC</h2>
+            <p style="margin:2px 0 0;font-size:13px;color:var(--mu)">Diperbarui otomatis setiap ada peserta baru yang menyelesaikan tes.</p>
+          </div>
+          <span class="chip">Auto-sync: 30 dtk</span>
+        </div>
+        <div class="chart-bars" id="riasec-chart"></div>
+      </div>
+    </section>
+
+    <!-- DAFTAR TABEL -->
+    <section id="view-table" class="hide">
+      <div class="card">
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="search-input" autocomplete="off" placeholder="🔍 Cari data di tabel..." oninput="onSearch(this.value)">
+          </div>
+          <!-- Tombol + Tambah Data (otomatis disembunyikan di tabel Hasil Tes) -->
+          <button type="button" class="btn" id="btn-add-data" onclick="openFormModal(null)">+ Tambah Data</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="page-info">Menampilkan 0–0 dari 0 data</div>
+          <div class="page-btns">
+            <button type="button" class="btn alt sm" id="btn-prev" onclick="changePage(-1)">← Sebelumnya</button>
+            <span id="page-num" style="padding:0 6px">Hal 1</span>
+            <button type="button" class="btn alt sm" id="btn-next" onclick="changePage(1)">Selanjutnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- POP-UP MODAL TAMBAH & EDIT DATA -->
+<div id="form-modal" class="modal-backdrop hide" onclick="if(event.target===this)closeFormModal()">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="modal-title" style="margin:0;font-size:20px">Tambah Data</h2>
+      <button type="button" class="btn alt sm" onclick="closeFormModal()">✕</button>
+    </div>
+    <form id="modal-form" class="form-grid" autocomplete="off" onsubmit="submitModalForm(event)"></form>
+  </div>
+</div>
+
+<script>
+// URL Google Apps Script
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbwcURqVm-9Gdr_NnHu2F8WEkyvYXlIAzIGysbwi6rfnM-fQqEReWUKkEucvT0vdF_hP/exec";
+
+var DB = { hasil: [], pertanyaan: [], jurusan: [], kampus: [] };
+var HEADERS = { hasil: [], pertanyaan: [], jurusan: [], kampus: [] };
+var currentView = "dashboard";
+var dropdownOpen = true;
+var lastSyncTime = "";
+
+// Hasil Tes default diurutkan dari terbaru ke terlama (sortCol: "_no", sortAsc: false)
+var tableState = {
+  hasil:      { page: 1, search: "", sortCol: "_no", sortAsc: false },
+  pertanyaan: { page: 1, search: "", sortCol: "_no", sortAsc: true },
+  jurusan:    { page: 1, search: "", sortCol: "_no", sortAsc: true },
+  kampus:     { page: 1, search: "", sortCol: "_no", sortAsc: true }
+};
+
+var modalEditRow = null;
+var pollTimer = null;
+
+var RIASEC_NAMES = {
+  R: "Realistic (R)",
+  I: "Investigative (I)",
+  A: "Artistic (A)",
+  S: "Social (S)",
+  E: "Enterprising (E)",
+  C: "Conventional (C)"
+};
+
+var COL_META = {
+  hasil: {
+    title: "Daftar Tabel — Hasil Tes",
+    labels: { waktu:"Waktu", nama:"Nama Peserta", sekolah:"Sekolah", jenis_kelamin:"Jenis Kelamin", hasil:"Hasil Dominan", R:"R", I:"I", A:"A", S:"S", E:"E", C:"C" },
+    defaultCols: ["waktu", "nama", "sekolah", "jenis_kelamin", "hasil", "R", "I", "A", "S", "E", "C"],
+    types: { jenis_kelamin: { type:"select", options:["Laki-laki","Perempuan"] }, R:{type:"number"}, I:{type:"number"}, A:{type:"number"}, S:{type:"number"}, E:{type:"number"}, C:{type:"number"} }
+  },
+  pertanyaan: {
+    title: "Daftar Tabel — Pertanyaan",
+    labels: { tipe:"Kategori RIASEC", teks:"Pertanyaan Tes", bobot:"Bobot" },
+    defaultCols: ["tipe", "teks", "bobot"],
+    types: { tipe: { type:"select", options:["R","I","A","S","E","C"] }, teks:{type:"textarea"}, bobot:{type:"number"} }
+  },
+  jurusan: {
+    title: "Daftar Tabel — Jurusan",
+    labels: { tipe:"Kategori RIASEC", nama:"Nama Jurusan", deskripsi:"Deskripsi", karier:"Prospek Karier", univ:"Rekomendasi Kampus" },
+    defaultCols: ["tipe", "nama", "deskripsi", "karier", "univ"],
+    types: { tipe: { type:"select", options:["R","I","A","S","E","C"] }, deskripsi:{type:"textarea"} }
+  },
+  kampus: {
+    title: "Daftar Tabel — Kampus",
+    labels: { nama:"Nama Kampus", lokasi:"Lokasi", deskripsi:"Deskripsi", website:"Website", foto:"Link Foto Kampus" },
+    defaultCols: ["nama", "lokasi", "deskripsi", "website", "foto"],
+    types: { deskripsi:{type:"textarea"}, foto:{type:"image_url"} }
+  }
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function() { t.classList.remove("show"); }, 3000);
+}
+function driveThumb(url) {
+  var u = String(url || "").trim();
+  var m = /drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u) || /drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*id=([^&#]+)/.exec(u) || /googleusercontent\.com\/d\/([^\/=?#]+)/.exec(u);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w300" : u;
+}
+
+function updateSyncBadge() {
+  var isLive = (currentView === "dashboard" || currentView === "hasil");
+  if (!lastSyncTime) {
+    $("sync-badge").textContent = "Terhubung ke Google Sheets";
+  } else if (isLive) {
+    $("sync-badge").textContent = "Terhubung · " + lastSyncTime;
+  } else {
+    $("sync-badge").textContent = "Terhubung · Sync manual";
+  }
+}
+
+function callAdm(payload) {
+  var token = sessionStorage.getItem("jk_admin_token");
+  if (token) payload.t = token;
+  return fetch(SHEET_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    if (res && res.err === "auth") {
+      sessionStorage.removeItem("jk_admin_token");
+      checkSession();
+      toast("Sesi login habis, silakan login kembali.");
+      throw new Error("auth");
+    }
+    return res;
+  });
+}
+
+(function() {
+  var ic = ["🎓","📚","✏️","🧪","🔬","📐","🎨","⭐","π","∑","∞","🔭","🌟"];
+  var b = $("bgl");
+  for (var k = 0; k < 20; k++) {
+    var s = document.createElement("span");
+    s.textContent = ic[k % ic.length];
+    s.style.cssText = "left:" + Math.random()*92 + "%;top:" + Math.random()*92 + "%;font-size:" + (20+Math.random()*22) + "px;animation-delay:-" + Math.random()*7 + "s;font-weight:800;color:var(--pr)";
+    b.appendChild(s);
+  }
+})();
+
+function toggleTheme() {
+  var d = document.documentElement;
+  var dark = d.dataset.theme ? d.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  d.dataset.theme = dark ? "light" : "dark";
+}
+function toggleSidebar() { $("sidebar").classList.toggle("open"); }
+
+// LOGIN & LOGOUT
+function checkSession() {
+  var token = sessionStorage.getItem("jk_admin_token");
+  if (token) {
+    $("login-view").classList.add("hide");
+    $("app-view").classList.remove("hide");
+    fetchAllData(false);
+    startAutoRefresh();
+  } else {
+    $("login-view").classList.remove("hide");
+    $("app-view").classList.add("hide");
+    clearInterval(pollTimer);
+  }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  var u = $("u-in").value.trim();
+  var p = $("p-in").value;
+  var btn = $("login-btn");
+  btn.disabled = true;
+  btn.textContent = "Memeriksa...";
+  $("login-err").textContent = "";
+
+  callAdm({ a: "login", u: u, p: p })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "Login";
+      if (res.token) {
+        sessionStorage.setItem("jk_admin_token", res.token);
+        $("u-in").value = "";
+        $("p-in").value = "";
+        checkSession();
+        toast("Selamat datang, Admin!");
+      } else {
+        $("login-err").textContent = res.err || "Username atau password salah.";
+      }
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = "Login";
+      $("login-err").textContent = "Gagal terhubung ke server Apps Script.";
+    });
+}
+
+function handleLogout() {
+  if (!confirm("Apakah Anda yakin ingin keluar dari sesi Admin?")) return;
+  callAdm({ a: "logout" }).catch(function(){});
+  sessionStorage.removeItem("jk_admin_token");
+  closeFormModal();
+  checkSession();
+  toast("Sesi admin telah berakhir.");
+}
+
+// NAVIGASI SIDEBAR
+function toggleDropdown() {
+  dropdownOpen = !dropdownOpen;
+  $("table-submenu").classList.toggle("hide", !dropdownOpen);
+  $("dd-arrow").textContent = dropdownOpen ? "▾" : "▸";
+}
+
+function switchView(view) {
+  currentView = view;
+  closeFormModal();
+  $("sidebar").classList.remove("open");
+  updateSyncBadge();
+
+  $("nav-dashboard").classList.toggle("active", view === "dashboard");
+  $("nav-tables").classList.toggle("active", view !== "dashboard");
+  ["hasil", "pertanyaan", "jurusan", "kampus"].forEach(function(k) {
+    $("sub-" + k).classList.toggle("active", view === k);
+  });
+
+  if (view === "dashboard") {
+    $("page-title").textContent = "Dashboard";
+    $("view-dashboard").classList.remove("hide");
+    $("view-table").classList.add("hide");
+    renderDashboard();
+  } else {
+    var st = tableState[view];
+    $("search-input").value = st.search;
+    $("page-title").textContent = COL_META[view].title;
+    $("btn-add-data").classList.toggle("hide", view === "hasil");
+    $("view-dashboard").classList.add("hide");
+    $("view-table").classList.remove("hide");
+    renderTable();
+  }
+}
+
+// AMBIL DATA DARI GOOGLE SHEETS (targetSheets = array tabel tertentu, kosong = semua 4 tabel)
+function fetchAllData(showToast, targetSheets) {
+  $("sync-badge").textContent = "Menyinkronkan...";
+  var keys = Array.isArray(targetSheets) ? targetSheets : ["hasil", "pertanyaan", "jurusan", "kampus"];
+  Promise.all(keys.map(function(k) {
+    return callAdm({ a: "list", s: k }).then(function(res) {
+      if (res && Array.isArray(res.r)) {
+        DB[k] = res.r.map(function(item, idx) {
+          return Object.assign({ _no: idx + 1 }, item);
+        });
+        HEADERS[k] = (res.h || []).filter(function(col) { return col && col !== "id"; });
+      }
+    });
+  }))
+  .then(function() {
+    lastSyncTime = new Date().toLocaleTimeString("id-ID", {hour:"2-digit", minute:"2-digit"});
+    updateSyncBadge();
+    if (currentView === "dashboard") {
+      renderDashboard();
+    } else if (keys.indexOf(currentView) !== -1) {
+      renderTable();
+    }
+    if (showToast) toast("Data berhasil diperbarui!");
+  })
+  .catch(function(err) {
+    if (err.message !== "auth") $("sync-badge").textContent = "Gagal memuat data";
+  });
+}
+
+// Auto-refresh 30 detik HANYA aktif saat membuka Dashboard atau tabel Hasil Tes
+function startAutoRefresh() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(function() {
+    var isLiveView = (currentView === "dashboard" || currentView === "hasil");
+    if (isLiveView && !document.hidden && $("form-modal").classList.contains("hide") && sessionStorage.getItem("jk_admin_token")) {
+      fetchAllData(false, ["hasil"]);
+    }
+  }, 30000);
+}
+
+// DASHBOARD
+function getDominantCode(row) {
+  var h = String(row.hasil || "").trim().toUpperCase();
+  if (h && RIASEC_NAMES[h[0]]) return h[0];
+  var best = "", max = -1;
+  ["R","I","A","S","E","C"].forEach(function(k) {
+    var v = Number(row[k] || 0);
+    if (v > max) { max = v; best = k; }
+  });
+  return max > 0 ? best : "";
+}
+
+function renderDashboard() {
+  var counts = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+  DB.hasil.forEach(function(row) {
+    var code = getDominantCode(row);
+    if (counts[code] !== undefined) counts[code]++;
+  });
+
+  var total = DB.hasil.length;
+  var cardsHtml =
+    '<div class="stat-card total">' +
+      '<span class="stat-label">Total Seluruh Peserta Tes</span>' +
+      '<div class="stat-val">' + total.toLocaleString("id-ID") + '</div>' +
+      '<span class="stat-badge">Semua Kategori</span>' +
+    '</div>';
+
+  ["R","I","A","S","E","C"].forEach(function(k) {
+    var pct = total ? Math.round((counts[k] / total) * 100) : 0;
+    cardsHtml +=
+      '<div class="stat-card">' +
+        '<span class="stat-label">' + RIASEC_NAMES[k] + '</span>' +
+        '<div class="stat-val">' + counts[k].toLocaleString("id-ID") + '</div>' +
+        '<span class="stat-badge">' + pct + '% dominan</span>' +
+      '</div>';
+  });
+  $("stats-cards").innerHTML = cardsHtml;
+
+  var maxVal = Math.max.apply(null, Object.values(counts).concat([1]));
+  var chartHtml = "";
+  ["R","I","A","S","E","C"].forEach(function(k) {
+    var w = Math.round((counts[k] / maxVal) * 100);
+    var pct = total ? Math.round((counts[k] / total) * 100) : 0;
+    chartHtml +=
+      '<div class="cbar-row">' +
+        '<div class="cbar-lbl">' + RIASEC_NAMES[k] + '</div>' +
+        '<div class="cbar-track"><div class="cbar-fill" style="width:' + w + '%"></div></div>' +
+        '<div class="cbar-num">' + counts[k].toLocaleString("id-ID") + ' (' + pct + '%)</div>' +
+      '</div>';
+  });
+  $("riasec-chart").innerHTML = chartHtml;
+}
+
+// TABEL, PENCARIAN, SORTING, & PAGINATION (MAX 30 PER HALAMAN)
+function getActiveCols() {
+  var meta = COL_META[currentView];
+  var keys = (HEADERS[currentView] && HEADERS[currentView].length) ? HEADERS[currentView] : meta.defaultCols;
+  return keys.map(function(k) {
+    var t = (meta.types && meta.types[k]) || { type: "text" };
+    return {
+      key: k,
+      label: (meta.labels && meta.labels[k]) || k.replace(/_/g, " ").toUpperCase(),
+      type: t.type || "text",
+      options: t.options || []
+    };
+  });
+}
+
+function getFilteredSortedData() {
+  var st = tableState[currentView];
+  var list = (DB[currentView] || []).slice();
+
+  if (st.search) {
+    var q = st.search.toLowerCase();
+    list = list.filter(function(row) {
+      return Object.keys(row).some(function(k) {
+        return k !== "_r" && k !== "_no" && k !== "id" && String(row[k] == null ? "" : row[k]).toLowerCase().indexOf(q) !== -1;
+      });
+    });
+  }
+
+  if (st.sortCol) {
+    var col = st.sortCol;
+    var asc = st.sortAsc;
+    list.sort(function(a, b) {
+      var va = a[col] == null ? "" : a[col];
+      var vb = b[col] == null ? "" : b[col];
+      var na = Number(va), nb = Number(vb);
+      if (!isNaN(na) && !isNaN(nb) && String(va).trim() !== "" && String(vb).trim() !== "") {
+        return asc ? na - nb : nb - na;
+      }
+      return asc
+        ? String(va).localeCompare(String(vb), "id")
+        : String(vb).localeCompare(String(va), "id");
+    });
+  }
+  return list;
+}
+
+function onSearch(val) {
+  var st = tableState[currentView];
+  st.search = val.trim();
+  st.page = 1;
+  renderTable();
+}
+
+function sortBy(col) {
+  var st = tableState[currentView];
+  if (st.sortCol === col) st.sortAsc = !st.sortAsc;
+  else { st.sortCol = col; st.sortAsc = (col !== "_no"); }
+  st.page = 1;
+  renderTable();
+}
+
+function changePage(delta) {
+  var LIMIT = 30;
+  var st = tableState[currentView];
+  var totalItems = getFilteredSortedData().length;
+  var totalPages = Math.max(1, Math.ceil(totalItems / LIMIT));
+  var targetPage = (parseInt(st.page, 10) || 1) + parseInt(delta, 10);
+
+  if (targetPage >= 1 && targetPage <= totalPages) {
+    st.page = targetPage;
+    renderTable();
+  }
+}
+
+function renderTable() {
+  var LIMIT = 30;
+  var st = tableState[currentView];
+  var cols = getActiveCols();
+  var all = getFilteredSortedData();
+  var total = all.length;
+  var totalPages = Math.max(1, Math.ceil(total / LIMIT));
+
+  var page = parseInt(st.page, 10) || 1;
+  if (page < 1) page = 1;
+  if (page > totalPages) page = totalPages;
+  st.page = page;
+
+  var startIdx = (page - 1) * LIMIT;
+  var pageRows = all.slice(startIdx, startIdx + LIMIT);
+
+  var noArrow = st.sortCol === "_no" ? (st.sortAsc ? " ▲" : " ▼") : " ⇅";
+  var headHtml = "<tr><th class='col-no' onclick=\"sortBy('_no')\" title='Klik untuk membalik urutan nomor'>No<span style='opacity:.6;font-size:11px'>" + noArrow + "</span></th>";
+  cols.forEach(function(c) {
+    var arrow = st.sortCol === c.key ? (st.sortAsc ? " ▲" : " ▼") : " ⇅";
+    headHtml += "<th onclick=\"sortBy('" + c.key + "')\">" + esc(c.label) + "<span style='opacity:.6;font-size:11px'>" + arrow + "</span></th>";
+  });
+  headHtml += "<th style='width:155px'>Aksi</th></tr>";
+  $("table-head").innerHTML = headHtml;
+
+  if (!pageRows.length) {
+    $("table-body").innerHTML = "<tr><td colspan='" + (cols.length + 2) + "' style='text-align:center;padding:28px;color:var(--mu)'>Belum ada data yang sesuai.</td></tr>";
+  } else {
+    var bodyHtml = "";
+    var shortCols = { waktu:1, jenis_kelamin:1, hasil:1, tipe:1, bobot:1, R:1, I:1, A:1, S:1, E:1, C:1 };
+    for (var idx = 0; idx < pageRows.length; idx++) {
+      var row = pageRows[idx];
+      var nomorBaris = (row._no || (startIdx + idx + 1)).toLocaleString("id-ID");
+      bodyHtml += "<tr><td class='col-no'><b>" + nomorBaris + "</b></td>";
+
+      for (var cIdx = 0; cIdx < cols.length; cIdx++) {
+        var c = cols[cIdx];
+        var tdCls = shortCols[c.key] ? " class='col-nowrap'" : "";
+        bodyHtml += "<td" + tdCls + ">" + renderCellDisplay(c, row[c.key]) + "</td>";
+      }
+
+      bodyHtml += "<td class='col-nowrap'><div class='td-actions'>" +
+        "<button type='button' class='btn alt sm' onclick='openEditByRow(" + row._r + ")'>✏️ Edit</button>" +
+        "<button type='button' class='btn er sm' onclick='deleteRow(" + row._r + ")'>🗑️ Hapus</button>" +
+      "</div></td></tr>";
+    }
+    $("table-body").innerHTML = bodyHtml;
+  }
+
+  var fromNum = total === 0 ? 0 : startIdx + 1;
+  var toNum = startIdx + pageRows.length;
+  $("page-info").textContent = "Menampilkan " + fromNum.toLocaleString("id-ID") + "–" + toNum.toLocaleString("id-ID") + " dari " + total.toLocaleString("id-ID") + " data";
+  $("page-num").textContent = "Hal " + page.toLocaleString("id-ID") + " / " + totalPages.toLocaleString("id-ID");
+  $("btn-prev").disabled = (page <= 1);
+  $("btn-next").disabled = (page >= totalPages);
+}
+
+function renderCellDisplay(col, val) {
+  if (col.type === "image_url") {
+    if (!val) return "<span style='color:var(--mu);font-size:12px'>Tidak ada foto</span>";
+    return "<a href='" + esc(val) + "' target='_blank' rel='noopener'><img class='thumb-img' src='" + esc(driveThumb(val)) + "' alt='Foto' onerror=\"this.style.display='none'\"></a>";
+  }
+  if (col.key === "tipe" && val) {
+    return "<span class='pill'>" + esc(val) + "</span>";
+  }
+  if (col.key === "waktu" && val) {
+    var d = new Date(val);
+    if (!isNaN(d.getTime())) return esc(d.toLocaleString("id-ID"));
+  }
+  if (col.type === "number" || col.key === "jenis_kelamin" || col.key === "hasil") {
+    return esc(val);
+  }
+  var rawStr = String(val == null ? "" : val);
+  return "<div class='cell-clamp' title='" + esc(rawStr) + "'>" + esc(rawStr) + "</div>";
+}
+
+// POP-UP MODAL TAMBAH & EDIT DATA (INPUT URL GAMBAR + LIVE PREVIEW)
+function openEditByRow(rowNum) {
+  var row = (DB[currentView] || []).find(function(r) { return r._r === rowNum; });
+  if (row) openFormModal(row);
+}
+
+function openFormModal(rowObj) {
+  modalEditRow = rowObj ? Object.assign({}, rowObj) : null;
+
+  var tableLabel = COL_META[currentView].title.replace("Daftar Tabel — ", "");
+  $("modal-title").textContent = (modalEditRow ? "Edit Data — " : "Tambah Data — ") + tableLabel;
+
+  var cols = getActiveCols().filter(function(c) { return c.key !== "waktu"; });
+
+  var html = "";
+  cols.forEach(function(c) {
+    var curVal = modalEditRow && modalEditRow[c.key] != null ? modalEditRow[c.key] : "";
+    html += "<div><label>" + esc(c.label) + "</label>";
+
+    if (c.type === "select") {
+      html += "<select name='" + c.key + "' required>" +
+        c.options.map(function(o) {
+          var sel = String(curVal) === String(o) ? " selected" : "";
+          return "<option value='" + esc(o) + "'" + sel + ">" + esc(o) + "</option>";
+        }).join("") +
+      "</select>";
+    } else if (c.type === "textarea") {
+      html += "<textarea name='" + c.key + "' rows='3' required>" + esc(curVal) + "</textarea>";
+    } else if (c.type === "image_url") {
+      var hasUrl = /^https?:\/\//i.test(String(curVal).trim());
+      var prevSrc = hasUrl ? driveThumb(curVal) : "";
+      html +=
+        "<input type='url' id='modal-foto-url' name='" + c.key + "' value='" + esc(curVal) + "' placeholder='https://... (link gambar atau link Google Drive publik)' oninput='previewFotoUrl(this.value)'>" +
+        "<div class='hint'>Tempel URL gambar kampus (mendukung link gambar langsung atau link Google Drive yang dibuka akses publiknya).</div>" +
+        "<div id='modal-foto-preview' class='preview-box" + (hasUrl ? "" : " hide") + "'>" +
+          "<img id='modal-foto-img' src='" + esc(prevSrc) + "' alt='Preview Foto Kampus' onerror=\"$('modal-foto-preview').classList.add('hide')\">" +
+          "<button type='button' class='btn er sm' onclick='clearModalFotoUrl()'>Hapus Foto</button>" +
+        "</div>";
+    } else {
+      html += "<input type='" + (c.type || "text") + "' name='" + c.key + "' value='" + esc(curVal) + "' autocomplete='one-time-code'>";
+    }
+    html += "</div>";
+  });
+
+  html +=
+    "<div style='display:flex;gap:10px;justify-content:flex-end;margin-top:8px'>" +
+      "<button type='button' class='btn alt' onclick='closeFormModal()'>Batal</button>" +
+      "<button type='submit' class='btn' id='submit-modal-btn'>" + (modalEditRow ? "Simpan Perubahan" : "Simpan Data") + "</button>" +
+    "</div>";
+
+  $("modal-form").innerHTML = html;
+  $("form-modal").classList.remove("hide");
+}
+
+function previewFotoUrl(val) {
+  var u = String(val || "").trim();
+  if (/^https?:\/\//i.test(u)) {
+    $("modal-foto-img").src = driveThumb(u);
+    $("modal-foto-preview").classList.remove("hide");
+  } else {
+    $("modal-foto-preview").classList.add("hide");
+  }
+}
+
+function clearModalFotoUrl() {
+  var inp = $("modal-foto-url");
+  if (inp) inp.value = "";
+  $("modal-foto-preview").classList.add("hide");
+}
+
+function closeFormModal() {
+  $("form-modal").classList.add("hide");
+  modalEditRow = null;
+}
+
+function submitModalForm(e) {
+  e.preventDefault();
+  var btn = $("submit-modal-btn");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
+
+  var isEdit = Boolean(modalEditRow);
+  var fd = new FormData($("modal-form"));
+
+  var payload = isEdit
+    ? Object.assign({}, modalEditRow)
+    : { id: Date.now() + "-" + Math.floor(Math.random() * 1000) };
+  delete payload._no;
+
+  fd.forEach(function(v, k) { payload[k] = String(v).trim(); });
+
+  var reqBody = isEdit
+    ? { a: "upd", s: currentView, r: modalEditRow._r, d: payload }
+    : { a: "add", s: currentView, d: payload };
+
+  callAdm(reqBody)
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Simpan Perubahan" : "Simpan Data";
+      if (res.ok) {
+        closeFormModal();
+        toast(isEdit ? "Perubahan berhasil disimpan!" : "Data baru berhasil ditambahkan!");
+        fetchAllData(false, [currentView]);
+      } else {
+        toast("Gagal menyimpan: " + (res.err || ""));
+      }
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Simpan Perubahan" : "Simpan Data";
+      toast("Gagal terhubung ke server.");
+    });
+}
+
+function deleteRow(rowNum) {
+  if (!confirm("Yakin ingin menghapus baris data ini secara permanen?")) return;
+  callAdm({
+    a: "del",
+    s: currentView,
+    r: rowNum
+  })
+  .then(function(res) {
+    if (res.ok) {
+      toast("Data berhasil dihapus.");
+      fetchAllData(false, [currentView]);
+    } else {
+      toast("Gagal menghapus: " + (res.err || ""));
+    }
+  });
+}
+
+checkSession();
+</script>
+</body>
+</html>
