@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JurusanKu | Tes Minat Bakat RIASEC</title>
 <style>
-:root{--bg:#fff8e8;--card:#fff;--tx:#2b2250;--mu:#625a85;--pr:#7c3aed;--pr2:#f1e8ff;--bd:#e6d6ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141f;--card:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr2:#262a45;--bd:#2c3150;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12141f;--card:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr2:#262a45;--bd:#2c3150;color-scheme:dark}
+:root{--bg:#fff8e8;--card:#fff;--tx:#2b2250;--mu:#625a85;--pr:#7c3aed;--pr-end:#ec4899;--pr2:#f1e8ff;--bd:#e6d6ff;--bgo:.28;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141f;--card:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr-end:#f472b6;--pr2:#262a45;--bd:#2c3150;--bgo:.16;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141f;--card:#1c2030;--tx:#eef0f8;--mu:#a3aac2;--pr:#8b85ff;--pr-end:#f472b6;--pr2:#262a45;--bd:#2c3150;--bgo:.16;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:linear-gradient(160deg,rgba(255,200,120,.45),rgba(255,150,200,.35) 50%,rgba(130,200,255,.45)) fixed,var(--bg);color:var(--tx);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
@@ -15,51 +15,100 @@ header{display:flex;justify-content:space-between;align-items:center;max-width:7
 .logo{font-weight:800;font-size:20px;color:var(--pr);cursor:pointer}
 main{max-width:760px;margin:0 auto;padding:0 20px 48px;position:relative;z-index:1}
 .card{background:var(--card);border:3px solid var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--bd);padding:24px}
-h1{font-size:clamp(26px,5.5vw,40px);line-height:1.15;margin:8px 0 12px}
+h1{font-size:clamp(26px,5.5vw,40px);line-height:1.15;margin:10px 0 12px}
+.grad-txt{background:linear-gradient(135deg,var(--pr) 15%,var(--pr-end) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{margin:0 0 8px}
 p{color:var(--mu);margin:0 0 16px}
 .btn{background:var(--pr);color:#fff;border:0;border-radius:99px;padding:14px 26px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .btn.alt{background:var(--pr2);color:var(--pr);box-shadow:0 4px 0 var(--bd)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.chip{background:var(--pr2);color:var(--pr);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;border:0;font-family:inherit}
+.chip{background:var(--pr2);color:var(--pr);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;border:1.5px solid var(--bd);font-family:inherit;display:inline-block}
+
+/* Tombol Jurusan & Item Prospek Karier: Agak kotak dengan sudut tumpul profesional */
+button.chip,#dc .chip{
+  border-radius:12px;
+  padding:9px 14px;
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.35;
+  text-align:left;
+  background:rgba(255,255,255,.72);
+  color:var(--tx);
+  border:1.5px solid var(--bd);
+  box-shadow:0 2px 0 rgba(124,58,237,.08);
+  transition:all .15s ease;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) button.chip,
+  :root:not([data-theme="light"]) #dc .chip{
+    background:rgba(28,32,48,.75);
+  }
+}
+:root[data-theme="dark"] button.chip,
+:root[data-theme="dark"] #dc .chip{
+  background:rgba(28,32,48,.75);
+}
 button.chip{cursor:pointer}
+button.chip:hover{
+  background:var(--pr);
+  color:#fff;
+  border-color:var(--pr);
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(124,58,237,.22);
+}
+button.chip:active{transform:translateY(0)}
+
+/* 3 Kotak Sorotan Halaman Awal */
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 4px}
+.hero-box{background:rgba(255,255,255,.55);border:2px solid var(--bd);border-radius:20px;padding:13px 14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero-box{background:rgba(28,32,48,.55)}}
+:root[data-theme="dark"] .hero-box{background:rgba(28,32,48,.55)}
+.hero-box b{display:block;font-size:15px;color:var(--tx);margin-bottom:3px}
+.hero-box span{font-size:13px;color:var(--mu);line-height:1.4;display:block}
+@media(max-width:560px){.hero-grid{grid-template-columns:1fr}}
+
+/* Kotak Atas Halaman Hasil */
+.res-hero{background:linear-gradient(160deg,rgba(241,232,255,.72),rgba(255,255,255,.55));border:2px solid var(--bd);border-radius:22px;padding:18px 16px;margin-bottom:14px;text-align:center}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .res-hero{background:linear-gradient(160deg,rgba(38,42,69,.75),rgba(28,32,48,.55))}}
+:root[data-theme="dark"] .res-hero{background:linear-gradient(160deg,rgba(38,42,69,.75),rgba(28,32,48,.55))}
+.code{font-size:clamp(30px,6vw,38px);font-weight:900;letter-spacing:3px;margin:8px 0 4px;background:linear-gradient(135deg,var(--pr),var(--pr-end));-webkit-background-clip:text;background-clip:text;color:transparent}
+
 .bar{height:14px;background:var(--pr2);border-radius:99px;overflow:hidden;margin-bottom:20px}
 .bar i{display:block;height:100%;background:var(--pr);transition:width .3s}
 .q{font-size:clamp(18px,3.8vw,20px);font-weight:700;min-height:84px}
 .scale{display:grid;gap:8px}
 .scale button{text-align:left;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:18px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 .scale button:hover{border-color:var(--pr);background:var(--pr2)}
-.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
-.row b{width:96px;flex:none}
-.row .t{flex:1;height:10px;background:var(--pr2);border-radius:99px;overflow:hidden}
-.row .t i{display:block;height:100%;background:var(--pr)}
-.code{font-size:clamp(40px,8vw,52px);font-weight:800;letter-spacing:6px;color:var(--pr);margin:0}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.row b{width:102px;flex:none}
+.row .t{flex:1;height:11px;background:var(--pr2);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
+.row .t i{display:block;height:100%;border-radius:99px}
 .rec{border-top:1px solid var(--bd);padding-top:16px;margin-top:16px}
 input,select{width:100%;padding:13px 14px;margin:0 0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px;font-family:inherit}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 #spk{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;padding:0;font-size:26px;z-index:5}
 #bgl{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#bgl span{position:absolute;opacity:.3;animation:fl 7s ease-in-out infinite}
+#bgl span{position:absolute;opacity:var(--bgo);text-shadow:0 1px 2px rgba(43,34,80,.18);animation:fl 7s ease-in-out infinite;user-select:none}
 @keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){#bgl span{animation:none}}
 
 /* Responsif Kartu Rekomendasi Kampus: HP -> Tablet -> Laptop */
 .car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.car>.kc{flex:0 0 76%;scroll-snap-align:start;background:var(--pr2);border:2px solid var(--bd);border-radius:18px;padding:12px;font-size:14px;transition:transform .15s}
+.car>.kc{flex:0 0 76%;scroll-snap-align:start;background:var(--pr2);border:2px solid var(--bd);border-radius:16px;padding:12px;font-size:14px;transition:transform .15s}
 .car>.kc:hover{border-color:var(--pr)}
-.car img,.ph{width:100%;height:125px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px;background:var(--pr2)}
+.car img,.ph{width:100%;height:135px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;background:var(--pr2)}
 .ph{display:flex;align-items:center;justify-content:center;font-size:38px}
 
 /* Tablet (540px - 840px): tampil 2 kartu sejajar */
 @media(min-width:540px){
   .car>.kc{flex:0 0 45%;padding:12px}
-  .car img,.ph{height:110px}
+  .car img,.ph{height:120px}
 }
 /* Laptop & Desktop (> 840px): tampil 3 kartu proporsional */
 @media(min-width:840px){
   .car>.kc{flex:0 0 31.5%;padding:11px;font-size:13.5px}
-  .car img,.ph{height:100px}
+  .car img,.ph{height:120px}
 }
 /* HP Kecil (< 480px) */
 @media(max-width:480px){
@@ -80,25 +129,45 @@ label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 </head>
 <body>
 <div id="bgl" aria-hidden="true"></div>
-<header><span class="logo" onclick="go('home')">JurusanKu</span><button class="btn alt" id="th" style="padding:8px 14px;font-size:14px">Tema</button></header>
+<header><span class="logo" onclick="go('home')">JurusanKu</span><button class="btn alt" id="th" style="padding:8px 14px;font-size:14px">🌓 Tema</button></header>
 <main>
 <section id="home" class="card">
-<span class="chip">Standar RIASEC · 3 menit</span>
-<h1>Temukan jurusan yang tepat untukmu! 🎓</h1>
-<p>Ingin tahu jurusan kuliah yang paling cocok? Jawab <span class="nq">18</span> pernyataan singkat, lalu lihat tipe kepribadian karier dan rekomendasi jurusanmu.</p>
-<button class="btn" onclick="go('bio')">Ikuti Tes</button>
-<div class="chips"><span class="chip"><span class="nq">18</span> pertanyaan</span><span class="chip">Gratis</span><span class="chip">Tanpa daftar</span></div>
-<p style="font-size:14px;margin:0">Tes ini membantu eksplorasi diri, bukan penentu mutlak. Jawab sejujurnya, tidak ada jawaban benar atau salah.</p>
+<span class="chip">Standar RIASEC · ± 3 Menit</span>
+<h1>Temukan <span class="grad-txt">jurusan kuliah</span> yang paling cocok denganmu!</h1>
+<p>Masih bingung memilih program studi setelah lulus? Jawab <span class="nq">18</span> pernyataan singkat untuk memetakan minat kariermu dan dapatkan rekomendasi jurusan beserta kampusnya.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <button class="btn" onclick="go('bio')">Mulai Tes Sekarang →</button>
+  <span style="font-size:13.5px;font-weight:700;color:var(--mu)">Gratis · Tanpa perlu daftar akun</span>
+</div>
+<div class="hero-grid">
+  <div class="hero-box">
+    <b><span class="nq">18</span> Pernyataan</b>
+    <span>Pertanyaan ringan seputar kebiasaan dan ketertarikanmu.</span>
+  </div>
+  <div class="hero-box">
+    <b>Grafik Radar</b>
+    <span>Lihat profil lengkap 6 dimensi kepribadian kariermu.</span>
+  </div>
+  <div class="hero-box">
+    <b>Info Jurusan & Kampus</b>
+    <span>Dilengkapi prospek karier dan tautan resmi kampus.</span>
+  </div>
+</div>
 </section>
 
 <section id="bio" class="card hide">
 <h2>Isi data dirimu dulu</h2>
 <p>Data ini dipakai untuk mencatat hasil tesmu.</p>
-<label for="nm">Nama</label><input id="nm" autocomplete="name">
-<label for="sk">Sekolah</label><input id="sk">
-<label for="jk">Jenis kelamin</label><select id="jk"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select>
-<p id="er" style="color:#d33;margin:0 0 12px"></p>
-<button class="btn" onclick="begin()">Mulai Tes</button>
+<form autocomplete="off" onsubmit="event.preventDefault();begin()">
+  <label for="nm">Nama</label>
+  <input id="nm" name="jk_nama_peserta" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" onclick="this.removeAttribute('readonly')">
+  <label for="sk">Sekolah</label>
+  <input id="sk" name="jk_asal_sekolah" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" onclick="this.removeAttribute('readonly')">
+  <label for="jk">Jenis kelamin</label>
+  <select id="jk" name="jk_jenis_kelamin" autocomplete="off"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select>
+  <p id="er" style="color:#d33;margin:0 0 12px"></p>
+  <button type="submit" class="btn">Mulai Tes</button>
+</form>
 </section>
 
 <section id="test" class="card hide">
@@ -115,6 +184,7 @@ label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 </main>
 <script>
 var T={R:"Realistic (Praktis)",I:"Investigative (Peneliti)",A:"Artistic (Kreatif)",S:"Social (Sosial)",E:"Enterprising (Pemimpin)",C:"Conventional (Teratur)"};
+var BAR_COLORS={R:"#059669",I:"#2563eb",A:"#db2777",S:"#d97706",E:"#7c3aed",C:"#0891b2"};
 var D={
 R:{d:"Kamu suka bekerja langsung dengan alat, mesin, alam, dan hal-hal nyata.",m:["Teknik Arsitektur","Teknik Industri","Teknik Elektro","Agroteknologi","Agribisnis","Teknik Lingkungan"]},
 I:{d:"Kamu penasaran, analitis, dan senang memecahkan masalah dengan data dan logika.",m:["Kedokteran","Farmasi","Biologi","Fisika","Matematika","Teknik Informatika"]},
@@ -151,7 +221,6 @@ if(!SHEET_URL||busy||!Qm.length||navigator.onLine===false)return;
 busy=true;var d=Qm[0],z=d.skor||{};
 fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({id:d.id,nama:d.nama,sekolah:d.sekolah,jenis_kelamin:d.jenis_kelamin,hasil:d.hasil,R:z.R,I:z.I,A:z.A,S:z.S,E:z.E,C:z.C})}).then(function(){Qm=Qm.filter(function(x){return x.id!==d.id});setQ();stat();busy=false;sync()}).catch(function(){busy=false});
 }
-function nextPerson(){$("nm").value="";$("jk").value="";go("bio")}
 function radar(s){
 var K=["R","I","A","S","E","C"],g="";
 function pt(i,f){var a=-Math.PI/2+i*Math.PI/3;return[(150+90*f*Math.cos(a)).toFixed(1),(130+90*f*Math.sin(a)).toFixed(1)]}
@@ -226,16 +295,42 @@ var s={R:0,I:0,A:0,S:0,E:0,C:0},c={R:0,I:0,A:0,S:0,E:0,C:0};
 qs.forEach(function(q,k){s[q[0]]+=ans[k];c[q[0]]++});
 Object.keys(s).forEach(function(k){s[k]=Math.round(3+(s[k]-c[k])/(4*c[k])*12)});
 var r=Object.keys(s).sort(function(a,b){return s[b]-s[a]});
-var top=r.slice(0,3),h='<p style="margin:0">Kode minat kamu</p><p class="code">'+top.join("")+'</p>';
-h+='<h2>'+T[top[0]]+'</h2><p>'+D[top[0]].d+'</p>';
-h+=radar(s);r.forEach(function(k){var p=Math.round((s[k]-3)/12*100);h+='<div class="row"><b>'+T[k].split(" ")[0]+'</b><div class="t"><i style="width:'+p+'%"></i></div><span>'+p+'%</span></div>'});
-top.forEach(function(k,n){h+='<div class="rec"><h3 style="margin:0 0 4px">'+(n+1)+'. Jurusan untuk tipe '+T[k]+'</h3><p style="margin-bottom:8px">'+D[k].d+'</p><div class="chips" style="margin:0">'+J[k].map(function(m,x){return'<button class="chip" onclick="det(\''+k+'\','+x+')">'+esc(m.n)+'</button>'}).join("")+'</div></div>'});
+var top=r.slice(0,3);
+
+var h='<div class="res-hero">' +
+  '<span class="chip">Hasil minat kamu</span>' +
+  '<p class="code">'+top.join("")+'</p>' +
+  '<h2 style="margin:0 0 4px">'+T[top[0]]+'</h2>' +
+  '<p style="margin:0;color:var(--tx)">'+D[top[0]].d+'</p>' +
+'</div>';
+
+h+=radar(s);
+r.forEach(function(k){
+  var p=Math.round((s[k]-3)/12*100);
+  h+='<div class="row"><b>'+T[k].split(" ")[0]+'</b><div class="t"><i style="width:'+p+'%;background:'+BAR_COLORS[k]+'"></i></div><span style="font-weight:800;width:38px;text-align:right">'+p+'%</span></div>';
+});
+
+top.forEach(function(k,n){
+  h+='<div class="rec"><h3 style="margin:0 0 4px">'+(n+1)+'. Jurusan untuk tipe '+T[k]+'</h3><p style="margin-bottom:8px">'+D[k].d+'</p><div class="chips" style="margin:0">'+J[k].map(function(m,x){return'<button class="chip" onclick="det(\''+k+'\','+x+')">'+esc(m.n)+'</button>'}).join("")+'</div></div>';
+});
 h+='<p style="font-size:13px;margin-top:16px">Ketuk nama jurusan untuk melihat penjelasan, karier, dan kampus.</p><p id="st" style="margin-top:20px;font-size:14px"></p><p style="font-weight:800;margin:0">Terima kasih, tes selesai! 🎉</p>';
 $("result").innerHTML=h;go("result");
 save(top.join("")+" - "+T[top[0]],s);
 }
 var ic=["🎓","📚","✏️","🖊️","🎵","🎶","🎼","🧪","🔬","📐","🧮","🎨","⭐","📖","E=mc²","π","∑","√x","a²+b²=c²","½","∞","Δ","🔭","🌟"];
-(function(){var b=$("bgl");for(var k=0;k<28;k++){var s=document.createElement("span");s.textContent=ic[k%ic.length];s.style.cssText="left:"+Math.random()*92+"%;top:"+Math.random()*92+"%;font-size:"+(22+Math.random()*26)+"px;animation-delay:-"+Math.random()*7+"s;font-weight:800;color:var(--pr)";b.appendChild(s)}})();
+(function(){
+  var b=$("bgl"),cols=5,rows=4,total=cols*rows;
+  var pool=ic.slice().sort(function(){return Math.random()-.5});
+  for(var k=0;k<total;k++){
+    var col=k%cols,row=Math.floor(k/cols);
+    var left=(col*(90/cols))+(2+Math.random()*(75/cols));
+    var top=(row*(88/rows))+(2+Math.random()*(72/rows));
+    var s=document.createElement("span");
+    s.textContent=pool[k%pool.length];
+    s.style.cssText="left:"+left.toFixed(1)+"%;top:"+top.toFixed(1)+"%;font-size:"+(20+Math.random()*14)+"px;animation-delay:-"+(Math.random()*7).toFixed(1)+"s;font-weight:800;color:var(--pr)";
+    b.appendChild(s);
+  }
+})();
 $("th").onclick=function(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
 </script>
 </body>
