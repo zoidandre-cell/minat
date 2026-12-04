@@ -353,6 +353,28 @@ button.chip:active { transform: translateY(0); }
   main { padding: 0 14px 40px; }
   .card { padding: 18px; border-radius: 22px; }
   .btn { padding: 12px 22px; font-size: 15px; }
+
+  /* Paragraf utama & deskripsi kotak sorotan rata kiri-kanan di HP */
+  #home > p,
+  #home .hero-box span {
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  /* Tombol Mulai Tes di kiri atas, catatan Gratis di kanan bawahnya */
+  #home .cta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  #home .cta-row .btn {
+    align-self: flex-start;
+  }
+  #home .cta-row .cta-note {
+    align-self: flex-end;
+    text-align: right;
+  }
 }
 </style>
 </head>
